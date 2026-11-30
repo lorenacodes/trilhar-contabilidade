@@ -2116,11 +2116,11 @@
     const btn = this, original = btn.textContent;
     btn.disabled = true; btn.innerHTML = ICONS.spinner + " Salvando...";
     erroEl.classList.remove("show");
-    // .select() devolve a linha alterada: se o banco não deixar (RLS), volta
-    // vazio em vez de erro, e assim dá pra avisar em vez de fingir que salvou.
-    const { data, error } = await sb.from("users").update({ nome }).eq("id", ADMIN_ATUAL.userId).select("id");
+    // A tabela users não aceita UPDATE direto (sem policy); a função
+    // atualizar_meu_perfil só mexe no nome de quem está logado.
+    const { error } = await sb.rpc("atualizar_meu_perfil", { p_nome: nome });
     btn.disabled = false; btn.textContent = original;
-    if (error || !data || !data.length) {
+    if (error) {
       console.error("Falha ao alterar nome:", error);
       erroEl.textContent = "Não foi possível salvar o nome. Tente novamente.";
       erroEl.classList.add("show");
@@ -2308,7 +2308,7 @@
       }
       const { data: urlData } = sb.storage.from("avatars").getPublicUrl(caminho);
       const novaUrl = urlData.publicUrl + "?t=" + Date.now();
-      const { error: updErr } = await sb.from("users").update({ avatar_url: novaUrl }).eq("id", ADMIN_ATUAL.userId);
+      const { error: updErr } = await sb.rpc("atualizar_meu_perfil", { p_avatar_url: novaUrl });
       btn.disabled = false;
       btn.textContent = original;
       if (updErr) {

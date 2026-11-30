@@ -513,6 +513,7 @@ function renderNav(paginaAtiva, cliente) {
           <div class="dropdown-item" id="sidebar-perfil-item">${ICONS.user} Meu perfil</div>
           <div class="dropdown-item" data-theme-toggle></div>
           <div class="dropdown-item" data-instalar-app style="display:none;"></div>
+          <div class="dropdown-item" data-manual></div>
           <div class="dropdown-divider"></div>
           <div class="dropdown-item" id="sidebar-logout-item">${ICONS.logout} Sair</div>
         </div>

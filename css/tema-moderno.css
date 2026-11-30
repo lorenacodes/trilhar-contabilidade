@@ -457,3 +457,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--focus-ring)
   .tour-balao.sem-alvo { top: 50% !important; bottom: auto; left: 12px !important; transform: translateY(-50%); }
   .tour-balao-acoes .btn { flex: 1; }
 }
+.tour-balao.entrando { animation: tour-entrar 0.22s ease-out; }
+@keyframes tour-entrar { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+#modal-manual.open .manual-modal { animation: tour-entrar 0.2s ease-out; }
+@media (prefers-reduced-motion: reduce) { .tour-balao.entrando, #modal-manual.open .manual-modal { animation: none; } .tour-foco { transition: none; } }

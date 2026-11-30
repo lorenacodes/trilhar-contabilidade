@@ -60,8 +60,8 @@
       { pagina: "dashboard", alvo: "#upcoming-list", titulo: "Próximos vencimentos", texto: "Lista dos próximos boletos, com a data de vencimento de cada um." }
     ]},
     { grupo: "Boletos", titulo: "Ver e baixar um boleto", passos: [
-      { pagina: "boletos", alvo: "#boleto-list", titulo: "Seus boletos", texto: "Todos os boletos que a Trilhar enviou para você ficam nesta lista, do mais recente para o mais antigo.", semAlvo: "Quando a Trilhar enviar um boleto, ele aparece nesta tela." },
-      { pagina: "boletos", alvo: ".boleto-ver-btn", titulo: "Abrir o boleto", texto: "Toque em Ver para abrir o boleto. Na janela que abrir, use o botão de baixar para salvar o arquivo e pagar no app do seu banco.", semAlvo: "Quando houver um boleto, o botão Ver aparece ao lado dele." }
+      { pagina: "boletos", alvo: ".boleto-row", titulo: "Seus boletos", texto: "Cada boleto que a Trilhar envia aparece em uma linha como esta, com o valor, o vencimento e a situação.", semAlvo: "Quando a Trilhar enviar um boleto, ele aparece nesta tela." },
+      { pagina: "boletos", alvo: ".boleto-ver-btn", titulo: "Abrir o boleto", texto: "Toque em Ver para abrir o boleto na tela, ou em Baixar para salvar o arquivo. Depois é só pagar no app do seu banco.", semAlvo: "Quando houver um boleto, o botão Ver aparece ao lado dele." }
     ]},
     { grupo: "Boletos", titulo: "Avisar que já paguei", passos: [
       { pagina: "boletos", alvo: ".boleto-avisar-btn", titulo: "Já paguei", texto: "Depois de pagar, toque em Já paguei e anexe o comprovante. A Trilhar confere e marca o boleto como pago.", semAlvo: "O botão Já paguei aparece nos boletos em aberto. Neste momento você não tem nenhum boleto para pagar." }
@@ -72,8 +72,8 @@
       { pagina: "boletos", alvo: "#btn-mais-filtros", titulo: "Mais filtros", texto: "Aqui você filtra pelo tipo de boleto e por período." }
     ]},
     { grupo: "Documentos", titulo: "Enviar um documento para a Trilhar", passos: [
-      { pagina: "documentos", alvo: "#checklist-wrap", titulo: "Documentos pedidos", texto: "Aqui ficam os documentos que a Trilhar precisa receber de você.", semAlvo: "No momento a Trilhar não pediu nenhum documento." },
-      { pagina: "documentos", alvo: ".cat-attach-btn", titulo: "Enviar", texto: "Toque no botão de enviar do documento, escolha o arquivo no celular ou no computador e pronto. A Trilhar é avisada na hora.", semAlvo: "Quando a Trilhar pedir um documento, o botão de enviar aparece aqui." }
+      { pagina: "documentos", alvo: ".cat-group", titulo: "Documentos pedidos", texto: "Cada cartão é um documento que a Trilhar precisa receber de você. A etiqueta mostra se ele está pendente ou já foi aprovado.", semAlvo: "No momento a Trilhar não pediu nenhum documento." },
+      { pagina: "documentos", alvo: ".cat-attach-btn", titulo: "Anexar", texto: "Toque em Anexar, escolha o arquivo no celular ou no computador e pronto. A Trilhar é avisada na hora.", semAlvo: "Quando a Trilhar pedir um documento, o botão Anexar aparece aqui." }
     ]},
     { grupo: "Documentos", titulo: "Ver e baixar documentos", passos: [
       { pagina: "documentos", alvo: ".cat-historico-btn", titulo: "Ver enviados", texto: "Toque em Ver enviados para abrir os arquivos daquela categoria. Lá dentro você busca, abre e baixa cada arquivo.", semAlvo: "Quando houver arquivos em uma categoria, o botão Ver enviados aparece nela." }
@@ -148,7 +148,7 @@
       { aba: "administradores", preparar: () => switchAdministradoresSubTab("equipe"), alvo: "#btn-novo-administrador", titulo: "Novo administrador", texto: "Toque aqui, informe o nome e o e-mail da pessoa e toque em Convidar. Ela recebe o acesso por e-mail.", semAlvo: "Só a proprietária pode convidar novos administradores." }
     ]},
     { grupo: "Equipe", titulo: "Acompanhar o que os clientes fazem", passos: [
-      { aba: "administradores", preparar: () => switchAdministradoresSubTab("acessos"), alvo: "#acessos-atividade", titulo: "Acessos", texto: "Aqui aparece tudo o que os clientes fizeram no portal, como entrar, enviar documentos e avisar pagamentos. A lista se atualiza sozinha." },
+      { aba: "administradores", preparar: () => switchAdministradoresSubTab("acessos"), alvo: [".acessos-evento", "#acessos-atividade"], titulo: "Acessos", texto: "Cada linha é algo que um cliente fez no portal, como entrar, enviar um documento ou avisar um pagamento. A lista se atualiza sozinha." },
       { aba: "administradores", preparar: () => switchAdministradoresSubTab("acessos"), alvo: "#acessos-filtro-cliente", titulo: "Filtrar", texto: "Escolha um cliente para ver só as atividades dele." }
     ]},
     { grupo: "Configurações", titulo: "Criar uma categoria de documento", passos: [
@@ -239,7 +239,10 @@
     if (!p.preparar) fecharBarraLateral();
     if (p.preparar) { try { await p.preparar(); } catch (_) {} }
     let alvo = null;
-    for (let i = 0; i < 25 && !(alvo = acharAlvo(p.alvo)); i++) await esperar(120);
+    // Dá um tempo para o alvo principal carregar (listas vêm do banco) antes
+    // de cair nos alternativos, como o contêiner vazio da lista.
+    const lista = [].concat(p.alvo);
+    for (let i = 0; i < 25 && !(alvo = acharAlvo(i < 14 ? lista.slice(0, 1) : lista)); i++) await esperar(120);
     if (!estado) return;
     alvoAtual = alvo;
     if (alvo && !alvo.closest(".dropdown-panel, .admin-sidebar")) {
@@ -275,6 +278,7 @@
     const manual = balao.querySelector(".tour-manual"); if (manual) manual.onclick = () => { encerrar(); abrirManual(); };
     foco.style.display = temAlvo ? "" : "none";
     balao.classList.toggle("sem-alvo", !temAlvo);
+    balao.classList.remove("entrando"); void balao.offsetWidth; balao.classList.add("entrando");
     posicionar();
     balao.querySelector(".tour-proximo").focus({ preventScroll: true });
   }
@@ -293,6 +297,14 @@
         if (top + bh > window.innerHeight - 12) top = r.top - bh - gap;
         if (top < 12) top = Math.min(window.innerHeight - bh - 12, Math.max(12, r.top));
         let left = Math.min(Math.max(12, r.left), window.innerWidth - bw - 12);
+        // Alvo alto demais para caber o balão em cima ou embaixo: vai ao lado.
+        if (r.bottom + gap + bh > window.innerHeight - 12 && r.top - gap - bh < 12) {
+          const vis = Math.max(12, r.top), meio = (vis + Math.min(window.innerHeight, r.bottom)) / 2;
+          top = Math.min(Math.max(12, meio - bh / 2), window.innerHeight - bh - 12);
+          if (window.innerWidth - r.right - gap >= bw + 12) left = r.right + gap;
+          else if (r.left - gap >= bw + 12) left = r.left - gap - bw;
+          else { left = window.innerWidth - bw - 24; top = window.innerHeight - bh - 24; }
+        }
         // Alvo na barra lateral: balão ao lado, para não cobrir o item.
         if (alvo.closest(".admin-sidebar")) { left = Math.min(r.right + gap, window.innerWidth - bw - 12); top = Math.min(Math.max(12, r.top - 20), window.innerHeight - bh - 12); }
         Object.assign(balao.style, { top: top + "px", left: left + "px" });

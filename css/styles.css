@@ -4398,8 +4398,16 @@ table.table-clients .last-doc strong { color: var(--text-primary); }
    - Painel do cliente: cartões Vencendo/Vencidos lado a lado e textos
      pequenos com no mínimo 12px no celular. */
 .icon-btn-label { display: none; }
-.boletos-atencao { margin-bottom: var(--space-5); }
-.boletos-atencao-titulo { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--semantic-danger); }
+.boletos-atencao { margin-bottom: var(--space-5); padding: 0 0 4px; border: 1px solid color-mix(in srgb, var(--semantic-danger) 28%, var(--border-default)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--semantic-danger) 4%, var(--bg-surface)); overflow: hidden; }
+.boletos-atencao-titulo { display: flex; align-items: center; gap: 8px; margin: 0; padding: 14px 20px 10px; font-size: var(--text-sm); font-weight: var(--font-bold); color: var(--semantic-danger); }
+.boletos-atencao-titulo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--semantic-danger); flex-shrink: 0; }
+@media (min-width: 641px) {
+  .boletos-atencao .boleto-row { padding-left: 20px; padding-right: 20px; }
+}
+@media (max-width: 640px) {
+  .boletos-atencao { padding: 0 10px 6px; }
+  .boletos-atencao-titulo { padding: 12px 6px 10px; }
+}
 @media (max-width: 640px) {
   .boleto-row-actions .icon-btn { flex: 1; width: auto; height: 40px; border-radius: 999px; gap: 6px; font-size: 13px; font-weight: var(--font-semibold); }
   .boleto-row-actions .icon-btn-label { display: inline; }

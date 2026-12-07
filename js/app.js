@@ -623,6 +623,112 @@ function renderNav(paginaAtiva, cliente) {
     aside.classList.remove("mobile-open");
     if (backdropEl) backdropEl.classList.remove("open");
   }));
+  montarBarraInferior();
+}
+
+/* Menu do celular: barra inferior fixa (4 atalhos + "Mais") no lugar da
+   sidebar-gaveta. Lê tudo da própria sidebar (itens, ícones, rótulos,
+   item ativo e o menu de conta), então vale igual para o painel do cliente
+   e para o admin, e nunca fica fora de sincronia com ela. "Mais" abre uma
+   folha de baixo pra cima com o resto do menu e as ações da conta (tema,
+   manual, instalar app, sair). Só aparece até 768px (CSS); acima disso
+   a sidebar continua como era. */
+function montarBarraInferior() {
+  const nav = document.getElementById("admin-nav");
+  const aside = document.getElementById("admin-sidebar");
+  if (!nav || !aside || document.getElementById("bottom-nav")) return;
+  const itens = Array.from(nav.querySelectorAll(".admin-nav-item"));
+  if (!itens.length) return;
+  const PRINCIPAIS = 4;
+  const principais = itens.slice(0, PRINCIPAIS);
+  const resto = itens.slice(PRINCIPAIS);
+
+  const MAIS_ICON = '<svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>';
+  const bar = document.createElement("nav");
+  bar.id = "bottom-nav";
+  bar.className = "bottom-nav";
+  bar.setAttribute("aria-label", "Menu principal");
+  bar.innerHTML = principais.map((_, i) => `<button type="button" class="bottom-nav-item" data-i="${i}"><span class="bottom-nav-icon"></span><span class="bottom-nav-label"></span></button>`).join("")
+    + `<button type="button" class="bottom-nav-item" id="bottom-nav-mais" aria-haspopup="dialog"><span class="bottom-nav-icon">${MAIS_ICON}</span><span class="bottom-nav-label">Mais</span></button>`;
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "mais-sheet-backdrop";
+  const sheet = document.createElement("div");
+  sheet.className = "mais-sheet";
+  sheet.setAttribute("role", "dialog");
+  sheet.setAttribute("aria-modal", "true");
+  sheet.setAttribute("aria-label", "Mais opções");
+  document.body.append(bar, backdrop, sheet);
+
+  const fechar = () => { sheet.classList.remove("open"); backdrop.classList.remove("open"); };
+  const abrir = () => { montarFolha(); sheet.classList.add("open"); backdrop.classList.add("open"); };
+  backdrop.addEventListener("click", fechar);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") fechar(); });
+
+  function conteudoDe(el, sel) { const x = el.querySelector(sel); return x ? x.innerHTML : ""; }
+  function sincronizar() {
+    principais.forEach((src, i) => {
+      const b = bar.querySelector(`[data-i="${i}"]`);
+      b.querySelector(".bottom-nav-icon").innerHTML = conteudoDe(src, ".admin-nav-item-icon");
+      b.querySelector(".bottom-nav-label").innerHTML = conteudoDe(src, ".admin-nav-item-label");
+      b.classList.toggle("active", src.classList.contains("active"));
+    });
+    const maisAtivo = resto.some((r) => r.classList.contains("active"));
+    document.getElementById("bottom-nav-mais").classList.toggle("active", maisAtivo);
+  }
+
+  function linha(html, ativo, aoClicar) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mais-sheet-item" + (ativo ? " active" : "");
+    b.innerHTML = html;
+    b.addEventListener("click", () => { fechar(); aoClicar(); });
+    return b;
+  }
+  function montarFolha() {
+    sheet.textContent = "";
+    const grab = document.createElement("div"); grab.className = "mais-sheet-grab"; sheet.appendChild(grab);
+    const nomeEl = aside.querySelector(".admin-sidebar-user-text span");
+    const avatarEl = aside.querySelector(".avatar");
+    if (nomeEl && nomeEl.textContent.trim()) {
+      const quem = document.createElement("div");
+      quem.className = "mais-sheet-quem";
+      const av = document.createElement("div"); av.className = "avatar";
+      if (avatarEl) { av.innerHTML = avatarEl.innerHTML; av.style.cssText = avatarEl.style.cssText; }
+      const nm = document.createElement("span"); nm.textContent = nomeEl.textContent;
+      quem.append(av, nm);
+      sheet.appendChild(quem);
+    }
+    const lista = document.createElement("div"); lista.className = "mais-sheet-lista";
+    resto.forEach((src) => {
+      lista.appendChild(linha(
+        `<span class="mais-sheet-icon">${conteudoDe(src, ".admin-nav-item-icon")}</span><span>${conteudoDe(src, ".admin-nav-item-label")}</span>`,
+        src.classList.contains("active"), () => src.click()));
+    });
+    const busca = document.getElementById("busca-global-trigger");
+    if (busca) {
+      lista.appendChild(linha(`<span class="mais-sheet-icon">${conteudoDe(busca, "#busca-global-trigger-icon")}</span><span>Buscar</span>`, false, () => busca.click()));
+    }
+    sheet.appendChild(lista);
+    const conta = Array.from(aside.querySelectorAll("#user-panel .dropdown-item")).filter((el) => el.id !== "sidebar-perfil-item" && getComputedStyle(el).display !== "none" && el.innerHTML.trim());
+    if (conta.length) {
+      const sep = document.createElement("div"); sep.className = "mais-sheet-sep"; sheet.appendChild(sep);
+      const lista2 = document.createElement("div"); lista2.className = "mais-sheet-lista";
+      conta.forEach((src) => {
+        lista2.appendChild(linha(`<span class="mais-sheet-txt">${src.innerHTML}</span>`, false, () => src.click()));
+      });
+      sheet.appendChild(lista2);
+    }
+  }
+
+  bar.addEventListener("click", (e) => {
+    const b = e.target.closest(".bottom-nav-item");
+    if (!b) return;
+    if (b.id === "bottom-nav-mais") { abrir(); return; }
+    principais[+b.dataset.i].click();
+  });
+  sincronizar();
+  new MutationObserver(sincronizar).observe(nav, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"], characterData: true });
 }
 
 /* Política de senha (primeiro-acesso.html e redefinir-senha.html) — critérios

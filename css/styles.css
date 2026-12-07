@@ -4633,3 +4633,61 @@ body.modo-ver-como #convite-instalacao { display: none !important; }
 .aberto-rodape:empty { display: none; }
 .chart-card-boletos .chart-head { flex-wrap: wrap; gap: 10px; }
 html[data-theme="dark"] .aberto-faixa:not(.atraso) .aberto-faixa-barra { background: #8FA6D6; }
+
+/* ---------- Menu do celular: barra inferior + folha "Mais" (ver montarBarraInferior em app.js) ----------
+   Até 768px a sidebar-gaveta some e entra a barra fixa embaixo. */
+.bottom-nav, .mais-sheet, .mais-sheet-backdrop { display: none; }
+@media (max-width: 768px) {
+  .admin-sidebar, .admin-sidebar-backdrop, .admin-sidebar-backdrop.open, .admin-mobile-menu-btn { display: none !important; }
+  .admin-content { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  .bottom-nav {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--bg-surface); border-top: 1px solid var(--border-default);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -4px 18px rgba(15, 18, 30, 0.07);
+  }
+  .bottom-nav-item {
+    flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 6px 2px; border: 0; background: none; border-radius: 12px; cursor: pointer;
+    color: var(--text-secondary); font: inherit; font-size: 10.5px; font-weight: 500; -webkit-tap-highlight-color: transparent;
+  }
+  .bottom-nav-item .bottom-nav-icon { display: flex; align-items: center; justify-content: center; width: 52px; height: 28px; border-radius: 14px; transition: background 0.15s; }
+  .bottom-nav-item .icon { width: 21px; height: 21px; }
+  .bottom-nav-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+  .bottom-nav-label span { margin-left: 4px !important; padding: 0 5px !important; font-size: 10px !important; }
+  .bottom-nav-item.active { color: var(--brand-navy); font-weight: 700; }
+  .bottom-nav-item.active .bottom-nav-icon { background: color-mix(in srgb, var(--brand-navy) 13%, transparent); }
+  .bottom-nav-item:focus-visible { outline: 2px solid var(--brand-navy); outline-offset: -2px; }
+
+  .mais-sheet-backdrop { display: block; position: fixed; inset: 0; z-index: 79; background: rgba(15, 18, 30, 0.5); opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+  .mais-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .mais-sheet {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; max-height: 82vh; overflow-y: auto;
+    background: var(--bg-surface); color: var(--text-primary); border-radius: 20px 20px 0 0;
+    padding: 8px 14px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.25);
+    transform: translateY(105%); visibility: hidden; transition: transform 0.24s ease, visibility 0s linear 0.24s;
+  }
+  .mais-sheet.open { transform: none; visibility: visible; transition: transform 0.24s ease; }
+  .mais-sheet-grab { width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong, #c4c9d8); margin: 4px auto 12px; }
+  .mais-sheet-quem { display: flex; align-items: center; gap: 12px; padding: 4px 6px 14px; font-weight: 700; font-size: 15px; }
+  .mais-sheet-quem .avatar { width: 38px; height: 38px; flex-shrink: 0; }
+  .mais-sheet-lista { display: flex; flex-direction: column; gap: 2px; }
+  .mais-sheet-sep { height: 1px; background: var(--border-default); margin: 10px 4px; }
+  .mais-sheet-item {
+    display: flex; align-items: center; gap: 14px; width: 100%; padding: 13px 10px; border: 0; background: none;
+    border-radius: 12px; color: var(--text-primary); font: inherit; font-size: 15px; text-align: left; cursor: pointer; min-height: 48px;
+  }
+  .mais-sheet-item:active { background: var(--bg-surface-elevated); }
+  .mais-sheet-item.active { background: var(--bg-surface-elevated); color: var(--brand-navy); font-weight: 700; }
+  .mais-sheet-icon { display: flex; flex-shrink: 0; width: 21px; }
+  .mais-sheet-icon:empty { display: none; }
+  .mais-sheet-icon .icon { width: 21px; height: 21px; }
+  .mais-sheet-txt { display: flex; align-items: center; gap: 14px; }
+  .mais-sheet-txt .icon { width: 21px !important; height: 21px !important; vertical-align: middle; }
+  .mais-sheet-item span span { margin-left: 8px; }
+
+  /* O que já flutuava embaixo sobe acima da barra */
+  .ver-como-faixa { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); }
+  #convite-instalacao { bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important; }
+  #toast-host { bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+}

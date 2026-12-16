@@ -1736,7 +1736,7 @@
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
 <script src="js/supabase-client.js?v=80"></script>
-<script src="js/app.js?v=101"></script>
+<script src="js/app.js?v=102"></script>
 <script src="js/tutorial.js?v=2"></script>
 <script src="js/auth-guard.js?v=84"></script>
 <script>
@@ -6489,7 +6489,7 @@
   // qualquer tipo fora de PDF/imagem com um fallback genérico de "baixe o
   // arquivo pra abrir" (renderizarArquivoNoPalco, js/app.js), então não
   // precisa de nenhum tratamento especial além de aparecer aqui na lista.
-  const CATEGORY_FILE_TYPES = ["PDF", "XML", "ZIP", "DOCX", "PNG", "JPG", "XLSM", "XLS", "PFX", "P12"];
+  const CATEGORY_FILE_TYPES = ["PDF", "XML", "JSON", "CSV", "TXT", "ZIP", "DOCX", "PNG", "JPG", "XLSM", "XLS", "PFX", "P12", "*"];
   const CATEGORY_GROUPS = ["Fiscal", "Jurídico", "Financeiro", "RH", "Societário", "Operacional"];
   function renderFiletypeChips() {
     const wrap = document.getElementById("cf-filetype-chips");
@@ -6497,12 +6497,15 @@
     CATEGORY_FILE_TYPES.forEach(tipo => {
       const chip = document.createElement("div");
       chip.className = "filetype-chip" + (selectedFileTypes.includes(tipo) ? " selected" : "");
-      chip.textContent = tipo;
+      chip.textContent = tipo === "*" ? "Qualquer arquivo" : tipo;
       chip.addEventListener("click", () => {
         if (selectedFileTypes.includes(tipo)) {
           if (selectedFileTypes.length === 1) return;
           selectedFileTypes = selectedFileTypes.filter(t => t !== tipo);
+        } else if (tipo === "*") {
+          selectedFileTypes = ["*"];
         } else {
+          selectedFileTypes = selectedFileTypes.filter(t => t !== "*");
           selectedFileTypes.push(tipo);
         }
         renderFiletypeChips();
@@ -6589,7 +6592,7 @@
 
     selectedIcon = (cat && cat.icone) || "doc";
     selectedColor = (cat && cat.cor) || "navy";
-    selectedFileTypes = (cat && cat.tipos_arquivo_aceitos && cat.tipos_arquivo_aceitos.length) ? cat.tipos_arquivo_aceitos.slice() : ["PDF"];
+    selectedFileTypes = (cat && cat.tipos_arquivo_aceitos && cat.tipos_arquivo_aceitos.length) ? cat.tipos_arquivo_aceitos.slice() : ["PDF", "JSON"];
 
     document.getElementById("cf-nome").value = cat ? cat.nome : "";
     limparErroCampo("cf-nome-erro");

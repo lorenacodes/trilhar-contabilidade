@@ -25,12 +25,19 @@ function dataLocalDe(iso) {
    validar_arquivo_documento(), nunca mais um fallback pra 10MB escondido).
    Retorna null se o arquivo passa, ou uma mensagem de erro pronta pra
    mostrar num toast. */
+// Programas, scripts e páginas que rodam código: recusados em qualquer
+// categoria, inclusive as de "Qualquer arquivo" (a mesma lista está no banco).
+const EXTENSOES_PERIGOSAS = ["EXE", "BAT", "CMD", "COM", "SCR", "MSI", "PS1", "VBS", "JS", "MJS", "JAR", "HTML", "HTM", "SVG", "LNK", "REG", "HTA", "WSF", "APK", "DLL", "SH"];
+
 function validarArquivoParaCategoria(file, categoria) {
   const tiposAceitos = (categoria && categoria.tipos_arquivo_aceitos) || [];
   const tamanhoMaximoMb = categoria && categoria.tamanho_maximo_mb;
   const extensao = (file.name.split(".").pop() || "").toUpperCase();
 
-  if (tiposAceitos.length && !tiposAceitos.includes(extensao)) {
+  if (EXTENSOES_PERIGOSAS.includes(extensao)) {
+    return `Arquivos ".${extensao.toLowerCase()}" não são aceitos por segurança.`;
+  }
+  if (tiposAceitos.length && !tiposAceitos.includes("*") && !tiposAceitos.includes(extensao)) {
     return `Tipo de arquivo ".${extensao.toLowerCase()}" não é aceito nesta categoria, envie: ${tiposAceitos.join(", ")}.`;
   }
   if (tamanhoMaximoMb && file.size > tamanhoMaximoMb * 1024 * 1024) {
